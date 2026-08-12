@@ -24,6 +24,12 @@
 # Hardhat coverage reports
 /coverage
 
+# Local editor / agent metadata
+.agents/
+.claude
+.claude/
+.vscode/
+
 # Gas snapshot files
 /.gas-snapshot
 
