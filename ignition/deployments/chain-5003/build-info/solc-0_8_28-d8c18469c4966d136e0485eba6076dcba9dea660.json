@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-d8c18469c4966d136e0485eba6076dcba9dea660",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.12.0"
+  },
+  "userSourceNameMap": {
+    "contracts/TimelockVault.sol": "project/contracts/TimelockVault.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/TimelockVault.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract TimelockVault {\n    mapping(address => uint256) public balances;\n    mapping(address => uint256) public unlockTime;\n\n    event Deposited(address indexed user, uint256 amount, uint256 unlockTimestamp);\n    event Withdrawn(address indexed user, uint256 amount);\n\n    function deposit(uint256 lockDurationInSeconds) external payable {\n        require(msg.value > 0, \"Must deposit ETH\");\n        balances[msg.sender] += msg.value;\n        unlockTime[msg.sender] = block.timestamp + lockDurationInSeconds;\n\n        emit Deposited(msg.sender, msg.value, unlockTime[msg.sender]);\n    }\n\n    function withdraw() external {\n        require(balances[msg.sender] > 0, \"No balance to withdraw\");\n        require(block.timestamp >= unlockTime[msg.sender], \"Tokens are still locked\");\n\n        uint256 amount = balances[msg.sender];\n        balances[msg.sender] = 0;\n\n        (bool success, ) = payable(msg.sender).call{value: amount}(\"\");\n        require(success, \"ETH transfer failed\");\n\n        emit Withdrawn(msg.sender, amount);\n    }\n}"
+      }
+    }
+  }
+}

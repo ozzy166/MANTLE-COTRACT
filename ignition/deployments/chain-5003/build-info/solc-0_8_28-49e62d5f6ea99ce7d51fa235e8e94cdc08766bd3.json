@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-49e62d5f6ea99ce7d51fa235e8e94cdc08766bd3",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.12.0"
+  },
+  "userSourceNameMap": {
+    "contracts/Voting.sol": "project/contracts/Voting.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Voting.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Voting {\n    struct Proposal {\n        string name;\n        uint256 voteCount;\n    }\n\n    address public admin;\n    mapping(address => bool) public voters;\n    mapping(address => bool) public hasVoted;\n    Proposal[] public proposals;\n\n    modifier onlyAdmin() { require(msg.sender == admin, \"Only admin\"); _; }\n\n    constructor(string[] memory proposalNames) {\n        admin = msg.sender;\n        for (uint256 i = 0; i < proposalNames.length; i++) {\n            proposals.push(Proposal({ name: proposalNames[i], voteCount: 0 }));\n        }\n    }\n\n    function registerVoter(address voter) external onlyAdmin {\n        voters[voter] = true;\n    }\n\n    function vote(uint256 proposalIndex) external {\n        require(voters[msg.sender], \"Not authorized to vote\");\n        require(!hasVoted[msg.sender], \"Already voted\");\n        require(proposalIndex < proposals.length, \"Invalid proposal index\");\n\n        hasVoted[msg.sender] = true;\n        proposals[proposalIndex].voteCount++;\n    }\n\n    function getWinner() external view returns (string memory winnerName, uint256 winningVotes) {\n        uint256 winningVoteCount = 0;\n        uint256 winningIndex = 0;\n        for (uint256 i = 0; i < proposals.length; i++) {\n            if (proposals[i].voteCount > winningVoteCount) {\n                winningVoteCount = proposals[i].voteCount;\n                winningIndex = i;\n            }\n        }\n        return (proposals[winningIndex].name, proposals[winningIndex].voteCount);\n    }\n}"
+      }
+    }
+  }
+}
