@@ -1,10 +1,11 @@
 import dotenv from "dotenv";
 dotenv.config();
+import hardhatVerify from "@nomicfoundation/hardhat-verify";
 import hardhatToolboxViemPlugin from "@nomicfoundation/hardhat-toolbox-viem";
 import { configVariable, defineConfig } from "hardhat/config";
 
 export default defineConfig({
-  plugins: [hardhatToolboxViemPlugin],
+  plugins: [hardhatToolboxViemPlugin, hardhatVerify],
   solidity: {
     profiles: {
       default: {
@@ -42,5 +43,10 @@ export default defineConfig({
   url: configVariable("MANTLE_SEPOLIA_RPC_URL"),
   accounts: [configVariable("MANTLE_SEPOLIA_PRIVATE_KEY")],
 },
+  },
+  verify: {
+    etherscan: {
+      apiKey: "YourEtherscanApiKey",
+    },
   },
 });
